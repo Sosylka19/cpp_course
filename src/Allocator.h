@@ -1,3 +1,5 @@
+#pragma once
+
 #include <cstdlib>
 #include <limits>
 #include <new>
@@ -16,21 +18,48 @@ public:
 
     ~MyAllocator()
     {
-        std::free(startPtr);
+        ::operator delete(startPtr);
     }
 
-    template<class U>
-    constexpr Allocator(const Allocator <U>&) noexcept {}
+    //запретить копирование, разрешить только перемещение
+    MyAllocator(const MyAllocator&) = delete;
+    MyAllocator& operator=(const MyAllocator&) = delete;
+    MyAllocator(MyAllocator&& other) noexcept
+    : startPtr(other.startPtr),
+    endPtr(other.endPtr),
+    usePtr(other.usePtr)
+    
+    {
+        other.usePtr = nullptr;
+        other.endPtr = nullptr;
+        other.startPtr = nullptr;
+    }
+    MyAllocator& operator=(MyAllocator&& other) noexcept
+    {
+        if (this != &other)
+        {
+            ::operator delete(startPtr);
+
+            usePtr = other.usePtr;
+            endPtr = other.endPtr;
+            startPtr = other.startPtr;
+
+            other.usePtr = nullptr;
+            other.endPtr = nullptr;
+            other.startPtr = nullptr;
+
+        }
+        return *this;
+    }
 
     void makeAllocator(std::size_t maxSize)
     {
-        std::free(startPtr);
+        ::operator delete(startPtr);
         startPtr = endPtr = usePtr = nullptr;
         if (maxSize > std::numeric_limits<std::size_t>::max() / sizeof(T))
             throw std::bad_array_new_length();
 
-        startPtr = static_cast<T*>(std::malloc(maxSize * sizeof(T)));
-        if (!startPtr) throw std::bad_alloc();
+        startPtr = static_cast<T*>(operator new(sizeof(T) * maxSize));
 
         
         usePtr = startPtr;
@@ -39,7 +68,7 @@ public:
 
     T* alloc(std::size_t size)
     {
-        if (!usePtr && endPtr - usePtr >= size)
+        if (usePtr && static_cast<std::size_t>(endPtr - usePtr) >= size)
         {
             auto tmpPtr = usePtr;
             usePtr += size;
