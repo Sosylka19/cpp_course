@@ -21,13 +21,13 @@ public:
         ::operator delete(startPtr);
     }
 
-    //запретить копирование, разрешить только перемещение
+    //запретил копирование, разрешить только перемещение
     MyAllocator(const MyAllocator&) = delete;
     MyAllocator& operator=(const MyAllocator&) = delete;
     MyAllocator(MyAllocator&& other) noexcept
     : startPtr(other.startPtr),
-    endPtr(other.endPtr),
-    usePtr(other.usePtr)
+    usePtr(other.usePtr),
+    endPtr(other.endPtr)
     
     {
         other.usePtr = nullptr;
@@ -54,9 +54,10 @@ public:
 
     void makeAllocator(std::size_t maxSize)
     {
-        ::operator delete(startPtr);
+        if (startPtr) ::operator delete(startPtr);
+
         startPtr = endPtr = usePtr = nullptr;
-        if (maxSize > std::numeric_limits<std::size_t>::max() / sizeof(T))
+        if (maxSize >= std::numeric_limits<std::size_t>::max() / sizeof(T))
             throw std::bad_array_new_length();
 
         startPtr = static_cast<T*>(operator new(sizeof(T) * maxSize));
