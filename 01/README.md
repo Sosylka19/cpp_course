@@ -4,7 +4,7 @@ Here is going to be tasks for cpp course
 ## Запуск
 
 ```
-git clone https://github.com/Sosylka19/cpp_course && cd cpp_course
+git clone https://github.com/Sosylka19/cpp_course && cd cpp_course && cd 01
 ```
 
 > Должен быть установлен gtest(сборка для мака)
