@@ -3,10 +3,6 @@ Here is going to be tasks for cpp course
 
 ## Запуск
 
-```
-git clone https://github.com/Sosylka19/cpp_course && cd cpp_course && cd 01
-```
-
 > Должен быть установлен gtest(сборка для мака)
 MacOS:
 ```zsh
@@ -19,7 +15,25 @@ sudo apt install build-essential libgtest-dev cmake
 cd /usr/src/gtest && sudo cmake . && sudo make && sudo cp lib/*.a /usr/lib
 ```
 
-Then(for all):
+```
+git clone https://github.com/Sosylka19/hse_deep_cpp_autumn_2025.git && cd hse_deep_cpp_autumn_2025
+```
+
+### 1 Дз
+```
+cd 01
+```
+
+```
+make && make test
+```
+
+### 2 Дз
+
+```
+cd 02
+```
+
 ```
 make && make test
 ```

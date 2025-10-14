@@ -8,6 +8,7 @@
 *.obj
 
 main
+*.DS_Store
 
 # Precompiled Headers
 *.gch
