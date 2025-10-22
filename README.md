@@ -37,3 +37,13 @@ cd 02
 ```
 make && make test
 ```
+
+### 3 Дз
+
+```
+cd 03
+```
+
+```
+make && make test
+```
