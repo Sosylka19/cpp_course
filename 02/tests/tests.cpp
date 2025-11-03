@@ -1,28 +1,6 @@
 #include "../src/TokenParser.h"
 #include <gtest/gtest.h>
 
-//функции для теста
-// void print_start(std::string &start) 
-// {
-//     start("Start parsing");
-// }
-
-// void print_end(std::string &end) 
-// {
-//     end = "End parsing";
-// }
-
-// void print_num(std::uint64_t num)
-// {
-//     dig("The number in 2th degree " << std::to_string(std::pow(num, 2)));
-// }
-
-// void print_string(std::string str)
-// {
-//     string("The string: " + str);
-// }
-// конец функций для теста
-
 class Mock: public TokenParser
 {
 public:
@@ -30,7 +8,7 @@ public:
     std::string end;
     std::vector <uint64_t> digits;
     std::vector <std::string> strokes;
-    std::string line{"418 bin3 418b   h   \nbla"};
+    std::string line{"418 bin3 01 418b   h   \nbla"};
 
     void all()
     {
@@ -74,7 +52,7 @@ TEST(Parser, DoesParserWork)
     Mock parser;
     parser.all();
     std::vector<std::string> strokes_true{"bin3", "418b", "h", "bla"};
-    std::vector<std::uint64_t> digits_true{418};
+    std::vector<std::uint64_t> digits_true{418, 1};
 
     parser.Parse(parser.line);
     EXPECT_EQ(parser.start,"Start parsing");
@@ -88,7 +66,7 @@ TEST(Parser, DoesUndeclareStart)
     Mock parser;
     parser.undeclareStart();
     std::vector<std::string> strokes_true{"bin3", "418b", "h", "bla"};
-    std::vector<std::uint64_t> digits_true{418};
+    std::vector<std::uint64_t> digits_true{418, 1};
 
     parser.Parse(parser.line);
     EXPECT_EQ(parser.start,"");
@@ -102,7 +80,7 @@ TEST(Parser, DoesUndeclareEnd)
     Mock parser;
     parser.undeclareEnd();
     std::vector<std::string> strokes_true{"bin3", "418b", "h", "bla"};
-    std::vector<std::uint64_t> digits_true{418};
+    std::vector<std::uint64_t> digits_true{418, 1};
 
     parser.Parse(parser.line);
     EXPECT_EQ(parser.start,"Start parsing");
@@ -130,7 +108,7 @@ TEST(Parser, DoesUndeclareString)
     Mock parser;
     parser.undeclareStrings();
     std::vector<std::string> strokes_true{};
-    std::vector<std::uint64_t> digits_true{418};
+    std::vector<std::uint64_t> digits_true{418, 1};
 
     parser.Parse(parser.line);
     EXPECT_EQ(parser.start,"Start parsing");

@@ -1,24 +1,24 @@
 #include "TokenParser.h"
+#include <iostream>
 
 void TokenParser::parseChecking(std::string &token, std::uint64_t *number)
 {
-    try
-    {
-        (*number) = std::stoi(token);
-        //делаю без pos потому что stoi может сьесть минус и pos это не покажет
-        if (std::to_string(*number).length() != token.length())
-        {
-            if (stringCallback_) stringCallback_(token);
-        }
-        else
-        {
-            if (digitCallback_) digitCallback_(*number);
-        }
 
+    std::size_t it = 0;
+    while (it < token.length() && 0 <= (token[it] - '0') && (token[it] - '0') <= 9)
+    {
+        std::uint64_t num = (0 <= (token[it] - '0') && (token[it] - '0') <= 9) ? (token[it] - '0'): -1;
+        (*number) *= 10;
+        (*number) += num;
+        it++;
     }
-    catch(const std::exception& e)
+    if (it != token.length())
     {
         if (stringCallback_) stringCallback_(token);
+    }
+    else
+    {
+        if (digitCallback_) digitCallback_(*number); 
     }
 }
 
@@ -55,7 +55,7 @@ void TokenParser::Parse(const std::string &line)
         {
             if (!token.empty())
             {
-                std::uint64_t number;
+                std::uint64_t number{0};
                 parseChecking(token, &number);
                 token.clear();
             }
@@ -69,9 +69,65 @@ void TokenParser::Parse(const std::string &line)
 
     if (!token.empty())
     {
-        std::uint64_t number;
+        std::uint64_t number{0};
         parseChecking(token, &number);
     }
 
     if (endCallback_) endCallback_();
 }
+
+// class Mock: public TokenParser
+// {
+// public:
+//     std::string start;
+//     std::string end;
+//     std::vector <uint64_t> digits;
+//     std::vector <std::string> strokes;
+//     std::string line{"418 bin3 418b   h   \nbla"};
+
+//     void all()
+//     {
+//         SetStartCallback([&](){start = "Start parsing";});
+//         SetEndCallback([&](){end = "End parsing";});
+//         SetDigitTokenCallback([&](std::uint64_t num){digits.push_back(num);});
+//         SetStringTokenCallback([&](std::string str){strokes.push_back(str);});
+//     }
+
+//     void undeclareStart()
+//     {
+//         SetEndCallback([&](){end = "End parsing";});
+//         SetDigitTokenCallback([&](std::uint64_t num){digits.push_back(num);});
+//         SetStringTokenCallback([&](std::string str){strokes.push_back(str);});
+//     }
+
+//     void undeclareEnd()
+//     {
+//         SetStartCallback([&](){start = "Start parsing";});
+//         SetDigitTokenCallback([&](std::uint64_t num){digits.push_back(num);});
+//         SetStringTokenCallback([&](std::string str){strokes.push_back(str);});
+//     }
+
+//     void undeclareDigits()
+//     {
+//         SetStartCallback([&](){start = "Start parsing";});
+//         SetEndCallback([&](){end = "End parsing";});
+//         SetStringTokenCallback([&](std::string str){strokes.push_back(str);});
+//     }
+
+//     void undeclareStrings()
+//     {
+//         SetStartCallback([&](){start = "Start parsing";});
+//         SetEndCallback([&](){end = "End parsing";});
+//         SetDigitTokenCallback([&](std::uint64_t num){digits.push_back(num);});
+//     }
+// };
+
+// int main()
+// {
+//     Mock parser;
+//     parser.all();
+//     std::vector<std::string> strokes_true{"bin3", "418b", "h", "bla"};
+//     std::vector<std::uint64_t> digits_true{418};
+//     std::cout << (digits_true == parser.digits) << std::endl;
+
+// }                                                                       

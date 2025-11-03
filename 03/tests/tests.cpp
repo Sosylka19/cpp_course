@@ -13,20 +13,24 @@ TEST(MatrixTest, MatrixGetters)
 TEST(MatrixTest, TestOperators)
 {
     Matrix m(1, 2);
-    m(0, 0) = 1;
-    m(0, 1) = 2;
-    EXPECT_EQ(m(0, 1), 2);
-    EXPECT_THROW(m(2, 2), std::out_of_range);
+    m[0][0] = 1;
+    m[0][1] = 2;
+    EXPECT_EQ(m[0][1], 2);
+    EXPECT_THROW(m[2][2], std::out_of_range);
     
     m *= 4;
-    EXPECT_EQ(m(0, 0), 4);
-    EXPECT_EQ(m(0, 1), 8);
+    EXPECT_EQ(m[0][0], 4);
+    EXPECT_EQ(m[0][1], 8);
 
     Matrix m1(1, 2);
-    m1(0, 0) = 1;
-    m1(0, 1) = 2;
+    m1[0][0] = 1;
+    m1[0][1] = 2;
     EXPECT_EQ(m1!=m, true);
     EXPECT_EQ(m1==m, false);
+
+    Matrix m2 = m1 + m1;
+    EXPECT_EQ(m2[0][0], 2);
+    EXPECT_EQ(m2[0][1], 4);
 }
 
 int main(int argc, char** argv)
