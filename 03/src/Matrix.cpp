@@ -8,14 +8,24 @@ int32_t& Matrix::ProxyRow::operator[](std::size_t col)
     return row_data_[col];
 }
 
-Matrix::ProxyRow::~ProxyRow()
+int32_t* Matrix::ProxyRow::get_row_data()
 {
-    if (row_data_) delete[] row_data_;
+    return row_data_;
 }
 
 Matrix::~Matrix()
 {
-    if (data_) delete[] data_;
+    if (data_) 
+    {
+        for (std::size_t i =0; i < height_; i++)
+        {
+            if (data_[i].get_row_data())
+            {
+                delete[] data_[i].get_row_data();
+            }
+        }
+        
+    }
 }
 
 Matrix::Matrix(std::size_t height, std::size_t width)
@@ -25,10 +35,14 @@ Matrix::Matrix(std::size_t height, std::size_t width)
         height_ = height;
         width_ = width;
     }
-    data_ = new ProxyRow[width_];
-    for (std::size_t i =0; i < width_; i++)
+    else
     {
-        auto tmp = new int32_t[height_];
+        throw std::invalid_argument("Height and width must be positive");
+    }
+    data_ = new ProxyRow[height_];
+    for (std::size_t i =0; i < height_; i++)
+    {
+        auto tmp = new int32_t[width_];
         ProxyRow tmp_row(tmp);
         data_[i] = tmp_row;
     }
@@ -46,7 +60,7 @@ std::size_t Matrix::GetWidth() const
 
 Matrix::ProxyRow& Matrix::operator[](std::size_t row)
 {
-    if (height_ <= row) throw std::out_of_range("");
+    if (width_ <= row) throw std::out_of_range("");
     return data_[row];
 }
 
@@ -97,7 +111,7 @@ Matrix Matrix::operator + (Matrix &other) const
 
 Matrix& Matrix::operator += (const Matrix &other)
 {
-    if (other.height_ != height_ || other.width_ != width_) std::invalid_argument("Inappropriate sizes");
+    if (other.height_ != height_ || other.width_ != width_) throw std::invalid_argument("Inappropriate sizes");
     for (std::size_t i = 0; i < height_; i++ )
     {
         for (std::size_t j = 0; j < width_; j++)

@@ -9,8 +9,8 @@ class Matrix
     public:
         ProxyRow(int32_t* data);
         ProxyRow() = default;
-        ~ProxyRow();
         int32_t& operator[](std::size_t col);
+        int32_t* get_row_data();
     private:
         int32_t *row_data_;
     };
