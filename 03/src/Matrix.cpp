@@ -8,6 +8,16 @@ int32_t& Matrix::ProxyRow::operator[](std::size_t col)
     return row_data_[col];
 }
 
+Matrix::ProxyRow::~ProxyRow()
+{
+    if (row_data_) delete[] row_data_;
+}
+
+Matrix::~Matrix()
+{
+    if (data_) delete[] data_;
+}
+
 Matrix::Matrix(std::size_t height, std::size_t width)
 {
     if (height > 0 && width > 0)

@@ -9,13 +9,14 @@ class Matrix
     public:
         ProxyRow(int32_t* data);
         ProxyRow() = default;
+        ~ProxyRow();
         int32_t& operator[](std::size_t col);
     private:
         int32_t *row_data_;
     };
 public: 
     Matrix(std::size_t height, std::size_t width);
-    ~Matrix() = default;
+    ~Matrix();
 
     std::size_t GetHeight() const;
     std::size_t GetWidth() const;
