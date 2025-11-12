@@ -16,7 +16,13 @@ TEST(BigIntTest, TestOperators)
 {
     BigInt b("123456789012345678901234567890");
     BigInt a("-0");
+    BigInt l{"-9"};
+    BigInt f_1{"12"};
+    BigInt end{"108"};
+
+    BigInt sum = l * (- f_1);
     BigInt c = (a * b) + (-2);
+    EXPECT_EQ(sum ==  end, true);
     unsigned long long expected_length = 30;
     EXPECT_EQ(b.GetSign(), 1);
     EXPECT_EQ(b.GetLength(), expected_length);

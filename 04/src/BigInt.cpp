@@ -60,9 +60,9 @@ BigInt::BigInt(const std::string &str)
 
 BigInt::BigInt(const BigInt& obj)
 {
-    size_ = obj.GetLength();
+    size_ = obj.size_;
     digits_ = new uint32_t[size_];
-    sign_ = obj.GetSign();
+    sign_ = obj.sign_;
     for (std::size_t i = 0; i < size_; i++)
     {
         digits_[i] = obj[i];
@@ -79,9 +79,9 @@ BigInt::BigInt(BigInt&& obj):
 
 std::ostream& operator<<(std::ostream& os,  BigInt const &num)
 {
-    if (num.GetSign() == -1) os << '-';
+    if (num.sign_ == -1) os << '-';
 
-    for (std::size_t i = 0; i < num.GetLength(); i++)
+    for (std::size_t i = 0; i < num.size_; i++)
     {
         os << num[i];
     }
@@ -114,9 +114,9 @@ BigInt& BigInt::operator =(const BigInt& obj)
     this->sign_ = 1;
     this->size_ = 0;
 
-    size_ = obj.GetLength();
+    size_ = obj.size_;
     digits_ = new uint32_t[size_];
-    sign_ = obj.GetSign();
+    sign_ = obj.sign_;
     for (std::size_t i = 0; i < size_; i++)
     {
         digits_[i] = obj[i];
@@ -129,8 +129,8 @@ BigInt& BigInt::operator =(const BigInt& obj)
 
 BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
 {
-    std::size_t size_first = num_first.GetLength();
-    std::size_t size_sec = num_sec.GetLength();
+    std::size_t size_first = num_first.size_;
+    std::size_t size_sec = num_sec.size_;
     std::string str_view_first;
     std::string str_view_sec;
     int max_size = std::max(size_first, size_sec);
@@ -138,7 +138,7 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
     diff = std::abs(diff);
     uint32_t suppl_first_arr[max_size];
     uint32_t suppl_sec_arr[max_size];
-    if (size_sec >= size_first)
+    if (size_sec > size_first)
     {
         for (int i = 0; i < max_size; i++)
         {
@@ -153,7 +153,7 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
             suppl_sec_arr[i] = num_sec[i];
         }
     }
-    else
+    else if (size_sec < size_first)
     {
         for (int i = 0; i < max_size; i++)
         {
@@ -168,15 +168,23 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
             suppl_first_arr[i] = num_first[i];
         }
     }
+    else
+    {
+        for (int i = 0; i < max_size; i++)
+        {
+            suppl_sec_arr[i] = num_sec[i % diff];
+            suppl_first_arr[i] = num_first[i];
+        }
+    }
 
     std::string end_num;
     std::string end_sign;
-    if (num_sec.GetSign() != num_first.GetSign())
+    if (num_sec.sign_ != num_first.sign_)
     {
         int t = 0, s;
         if (size_sec == static_cast<std::size_t>(max_size))
         {
-            if (num_sec.GetSign() == -1) end_sign = "-";
+            if (num_sec.sign_ == -1) end_sign = "-";
             else end_sign = "";
             for (int i = max_size - 1; i >= 0; i--)
             {
@@ -195,7 +203,7 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
         }
         else
         {
-            end_sign = num_first.GetSign() == -1 ? "-": "";
+            end_sign = num_first.sign_ == -1 ? "-": "";
             for (int i = max_size - 1; i >= 0; i--)
             {
                 s = suppl_first_arr[i] - suppl_sec_arr[i] + t;
@@ -215,14 +223,14 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
     else
     {
         int t = 0, s;
-        end_sign = num_first.GetSign() == -1 ? "-": "";
+        end_sign = num_first.sign_ == -1 ? "-": "";
         for (int i = max_size - 1; i >= 0; i--)
         {
             s = suppl_first_arr[i] + suppl_sec_arr[i] + t;
             if (s > 9)
             {
                 s -= 10;
-                t += 1;
+                t = 1;
             }
             else
             {
@@ -280,11 +288,11 @@ BigInt operator -(int32_t num_sec, const BigInt &num_first)
 BigInt operator -(const BigInt& num)
 {
     
-    int sign = num.GetSign();
+    int sign = num.sign_;
     std::string new_str;
     if (sign != -1) new_str = "-";
     else new_str = "";
-    for (std::size_t i = 0; i < num.GetLength(); i++)
+    for (std::size_t i = 0; i < num.size_; i++)
     {
         new_str += std::to_string(num[i]);
     }
@@ -296,8 +304,8 @@ BigInt operator -(const BigInt& num)
 BigInt operator *(const BigInt &num_first, const BigInt& num_sec)
 {
     
-    std::size_t size_first = num_first.GetLength();
-    std::size_t size_sec = num_sec.GetLength();
+    std::size_t size_first = num_first.size_;
+    std::size_t size_sec = num_sec.size_;
     BigInt result("0");
     for (std::size_t i = 0; i < size_sec; i++)
     {
@@ -317,7 +325,7 @@ BigInt operator *(const BigInt &num_first, const BigInt& num_sec)
         }
         result = result + temp;
     }
-    if (num_first.GetSign() != num_sec.GetSign())
+    if (num_first.sign_ != num_sec.sign_)
     {
         result = -result;
     }
@@ -338,8 +346,8 @@ BigInt operator *(int32_t num_sec, const BigInt &num_first)
 
 bool BigInt::operator >(BigInt& num) const
 {
-    int num_sign = num.GetSign();
-    int curr_sign = this->GetSign();
+    int num_sign = num.sign_;
+    int curr_sign = this->sign_;
     if (curr_sign != num_sign)
     {
         return curr_sign > num_sign;
@@ -391,11 +399,11 @@ bool BigInt::operator >= (BigInt& num) const
 
 bool BigInt::operator == (BigInt& num) const
 {
-    if (this->GetLength() != num.GetLength() || this->GetSign() != num.GetSign())
+    if (this->size_ != num.size_ || this->sign_ != num.sign_)
     {
         return false;
     }
-    for (std::size_t i = 0; i < this->GetLength(); i++)
+    for (std::size_t i = 0; i < this->size_; i++)
     {
         if (this->digits_[i] != num[i])
         {
