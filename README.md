@@ -47,3 +47,23 @@ cd 03
 ```
 make && make test
 ```
+
+### 4 Дз
+
+```
+cd 04
+```
+
+```
+make && make test
+```
+
+### 5 Дз
+
+```
+cd 05
+```
+
+```
+make && make test
+```
