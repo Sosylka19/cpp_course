@@ -10,6 +10,8 @@ TEST(Function, TestCorrectString)
 TEST(Function, TestIncorrectBrackets)
 {
     std::string str{"{1}+{{1} = {0}"};
+    std::string str1{"{1}+{1}} = {7}"};
+
     EXPECT_THROW(stringFormatter(str, 2, "one"), FormatterException);
     try
     {
@@ -17,6 +19,15 @@ TEST(Function, TestIncorrectBrackets)
     } catch(FormatterException& e)
     {
         EXPECT_EQ(std::string(e.what()), "Invalid using of backets placed: 5");
+    }
+
+    EXPECT_THROW(stringFormatter(str1, 2, "one"), FormatterException);
+    try
+    {
+        stringFormatter(str1, 2, "one");
+    } catch(FormatterException& e)
+    {
+        EXPECT_EQ(std::string(e.what()), "Invalid using of backets placed: 7");
     }
 }
 TEST(Function, TestIncorrectNumber)

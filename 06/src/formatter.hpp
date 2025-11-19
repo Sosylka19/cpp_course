@@ -56,6 +56,10 @@ std::string stringFormatter(std::string& string, ArgsT... args)
         }
         else if (string[currentIndex] == '}')
         {
+            if (brackets.size() == 0)
+            {
+                throw FormatterException("Invalid braket", currentIndex);
+            }
             if (brackets.size() > 0 && brackets.top().second == 1)
             {
                 throw FormatterException("Invalid braket", currentIndex);
