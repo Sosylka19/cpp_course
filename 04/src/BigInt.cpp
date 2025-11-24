@@ -148,7 +148,7 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
             }
             else
             {
-                suppl_first_arr[i] = num_first[i % diff];
+                suppl_first_arr[i] = num_first[i - diff];
             }
             suppl_sec_arr[i] = num_sec[i];
         }
@@ -163,7 +163,7 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
             }
             else
             {
-                suppl_sec_arr[i] = num_sec[i % diff];
+                suppl_sec_arr[i] = num_sec[i - diff];
             }
             suppl_first_arr[i] = num_first[i];
         }
@@ -172,7 +172,7 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
     {
         for (int i = 0; i < max_size; i++)
         {
-            suppl_sec_arr[i] = num_sec[i % diff];
+            suppl_sec_arr[i] = num_sec[i];
             suppl_first_arr[i] = num_first[i];
         }
     }
@@ -182,7 +182,48 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
     if (num_sec.sign_ != num_first.sign_)
     {
         int t = 0, s;
-        if (size_sec == static_cast<std::size_t>(max_size))
+        if (size_sec == static_cast<std::size_t>(max_size) && size_first == static_cast<std::size_t>(max_size))
+        {
+            if ((num_first.sign_ == -1 && num_first < num_sec) || (num_first.sign_ == 0 && num_first > num_sec))
+            {
+                if (num_first.sign_ == -1) end_sign = "-";
+                else end_sign = "";
+                for (int i = max_size - 1; i >= 0; i--)
+                {
+                    s = suppl_first_arr[i] - suppl_sec_arr[i] + t;
+                    if (s < 0)
+                    {
+                        s += 10;
+                        t = -1;
+                    }
+                    else
+                    {
+                        t = 0;
+                    }
+                    end_num += std::to_string(s);
+                }
+            }
+            else 
+            {
+                if (num_sec.sign_ == -1) end_sign = "-";
+                else end_sign = "";
+                for (int i = max_size - 1; i >= 0; i--)
+                {
+                    s = suppl_sec_arr[i] - suppl_first_arr[i] + t;
+                    if (s < 0)
+                    {
+                        s += 10;
+                        t = -1;
+                    }
+                    else
+                    {
+                        t = 0;
+                    }
+                    end_num += std::to_string(s);
+                }
+            }
+        }   
+        else if (size_sec == static_cast<std::size_t>(max_size))
         {
             if (num_sec.sign_ == -1) end_sign = "-";
             else end_sign = "";
@@ -227,6 +268,8 @@ BigInt operator +(const BigInt &num_first, const BigInt& num_sec)
         for (int i = max_size - 1; i >= 0; i--)
         {
             s = suppl_first_arr[i] + suppl_sec_arr[i] + t;
+
+            // std::cout << s;
             if (s > 9)
             {
                 s -= 10;
@@ -261,12 +304,13 @@ BigInt operator +(int32_t num_sec, const BigInt &num_first)
     return tmp + num_first;
 }
 
-BigInt BigInt::operator -(int32_t num)
-{
-    num = -(num);
-    BigInt tmp(std::to_string(num));
-    return tmp;
-}
+// BigInt BigInt::operator -(int32_t num)
+// {
+//     std::cout << "g" << "\n";
+//     num = -(num);
+//     BigInt tmp(std::to_string(num));
+//     return tmp;
+// }
 
 BigInt operator -(const BigInt &num_first, const BigInt& num_sec)
 {
@@ -287,7 +331,6 @@ BigInt operator -(int32_t num_sec, const BigInt &num_first)
 
 BigInt operator -(const BigInt& num)
 {
-    
     int sign = num.sign_;
     std::string new_str;
     if (sign != -1) new_str = "-";
@@ -317,7 +360,8 @@ BigInt operator *(const BigInt &num_first, const BigInt& num_sec)
             uint32_t mul = num_sec[size_sec - 1 - i] * num_first[size_first - 1 - j] + carry;
             carry = mul / 10;
             mul = mul % 10;
-            temp = temp + BigInt(std::to_string(mul) + std::string(i + j, '0'));
+            BigInt b(std::to_string(mul) + std::string(i + j, '0'));
+            temp = temp + b;
         }
         if (carry > 0)
         {
@@ -344,7 +388,7 @@ BigInt operator *(int32_t num_sec, const BigInt &num_first)
     return num_first * tmp;
 }
 
-bool BigInt::operator >(BigInt& num) const
+bool BigInt::operator >(const BigInt& num) const
 {
     int num_sign = num.sign_;
     int curr_sign = this->sign_;
@@ -382,22 +426,22 @@ bool BigInt::operator >(BigInt& num) const
     return false;
 }
 
-bool BigInt::operator <(BigInt& num) const
+bool BigInt::operator <(const BigInt& num) const
 {
     return !(*this > num) && !(this == &num);
 }
 
-bool BigInt::operator <= (BigInt& num) const
+bool BigInt::operator <= (const BigInt& num) const
 {
     return (*this < num) || (this == &num);
 }
 
-bool BigInt::operator >= (BigInt& num) const
+bool BigInt::operator >= (const BigInt& num) const
 {
     return (*this > num) || (this == &num);
 }
 
-bool BigInt::operator == (BigInt& num) const
+bool BigInt::operator == (const BigInt& num) const
 {
     if (this->size_ != num.size_ || this->sign_ != num.sign_)
     {
@@ -413,7 +457,7 @@ bool BigInt::operator == (BigInt& num) const
     return true;
 }
 
-bool BigInt::operator != (BigInt& num) const
+bool BigInt::operator != (const BigInt& num) const
 {
     return !(*this == num);
 }

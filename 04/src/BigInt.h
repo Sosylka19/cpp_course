@@ -28,14 +28,14 @@ public:
     friend BigInt operator *(const BigInt& num, int32_t obj);
     friend BigInt operator *(int32_t obj, const BigInt& num);
     friend BigInt operator -(const BigInt& num);
-    BigInt operator -(int32_t num);
+    // BigInt operator -(int32_t num);
 
-    bool operator >(BigInt& num) const;
-    bool operator <(BigInt& num) const;
-    bool operator <= (BigInt& num) const;
-    bool operator >= (BigInt& num) const;
-    bool operator == (BigInt& num) const;
-    bool operator != (BigInt& num) const;
+    bool operator >(const BigInt& num) const;
+    bool operator <(const BigInt& num) const;
+    bool operator <= (const BigInt& num) const;
+    bool operator >= (const BigInt& num) const;
+    bool operator == (const  BigInt& num) const;
+    bool operator != (const BigInt& num) const;
 
     uint32_t& operator [](std::size_t num);
     const uint32_t& operator [](std::size_t num) const;
