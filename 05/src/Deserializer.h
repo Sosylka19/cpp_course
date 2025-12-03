@@ -14,6 +14,13 @@ public:
     template <class T>
     Error load(T& object)
     {
+        // int a, b;
+        // std::string s;
+        // is_ >> a >> s >> b;
+        // if (s != "true" && s != "false")
+        // {
+        //     return Error::CorruptedArchive;
+        // }
         return object.deserialize(*this);
     }
 
@@ -66,6 +73,10 @@ public:
         is_ >> text;
         
         number = std::stoull(text);
+        if (std::to_string(number) != text)
+        {
+            return Error::CorruptedArchive;
+        }
         return Error::NoError;
     }
 private:

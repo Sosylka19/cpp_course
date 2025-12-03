@@ -39,6 +39,15 @@ TEST(DataTest, Test)
 
 }
 
+TEST(DataTest, TestMagomed)
+{
+    std::stringstream stream("1b true 2");
+    Deserializer d(stream);
+    Data y{0, false, 0};
+    EXPECT_EQ(d.load(y), Error::CorruptedArchive);
+
+}
+
 int main(int argc, char **argv)
 {
     testing::InitGoogleTest(&argc, argv);
