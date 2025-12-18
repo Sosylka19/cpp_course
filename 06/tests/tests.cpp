@@ -43,6 +43,12 @@ TEST(Function, TestIncorrectNumber)
     }
 }
 
+TEST(Function, TestConst)
+{
+    auto text = stringFormatter("{1}+{1} = {0}", 2, "one");
+    EXPECT_EQ(text, "one+one = 2");
+}
+
 TEST(Function, TestIncorrectOutOfRange)
 {
     std::string str{"{1}+{1} = {7}"};

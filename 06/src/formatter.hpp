@@ -5,28 +5,47 @@
 
 template <class T>
 concept OutType = 
-    requires(T a)
+    requires(std::ostream& o, T a)
     {
-        std::cout << a;
+        {o << a} -> std::same_as<std::ostream&>;
     };
 
-template <OutType T, OutType... ArgsT>
-std::variant<int, long long, char, std::string, double, float> recursiveAccess(std::size_t index, std::size_t neededIndex, T t, ArgsT... args)
+// template <OutType T, OutType... ArgsT>
+// std::variant<int, long long, char, std::string, double, float> recursiveAccess(std::size_t index, std::size_t neededIndex, T t, ArgsT... args)
+// {
+//     if (neededIndex == index)
+//     {
+//         return t;
+//     }
+//     if constexpr(sizeof...(args) == 0)
+//     {
+//         throw FormatterException("Out of range", -1);
+//     }
+//     else
+//     {
+//         return recursiveAccess(index+1, neededIndex, args...);
+//     }
+// }
+
+
+template <OutType T>
+std::string toString(const T& t)
 {
-    if (neededIndex == index)
+    if constexpr (std::is_same_v<T, std::string>)
     {
         return t;
     }
-    if constexpr(sizeof...(args) == 0)
+    else if constexpr (std::is_same_v<T, char>)
     {
-        throw FormatterException("Out of range", -1);
+        return std::string(1, t);
     }
     else
     {
-        return recursiveAccess(index+1, neededIndex, args...);
+        std::ostringstream oss;
+        oss << t;
+        return oss.str();
     }
 }
-
 bool checkNumber(std::string &str)
 {
     for (auto currentIndex: str)
@@ -37,9 +56,11 @@ bool checkNumber(std::string &str)
 }
 
 template <class ...ArgsT>
-std::string stringFormatter(std::string& string, ArgsT... args)
+std::string stringFormatter(const std::string& string, ArgsT... args)
 {
-    std::size_t numberArgs = sizeof...(args);
+
+    const std::size_t numberArgs = sizeof...(args);
+    std::array<std::string, numberArgs> argsStrings{toString(args)...};
     //0 for '{'; 1 for '}'
     std::stack<std::pair<std::size_t, bool>> brackets;
     std::string endString{""};
@@ -69,15 +90,10 @@ std::string stringFormatter(std::string& string, ArgsT... args)
             if (checkNumber(str))
             {
                 std::size_t num = std::stoi(str);
-                if (numberArgs < num) throw FormatterException("Out of range", lastIndex + 1);
+                if (numberArgs <= num) throw FormatterException("Out of range", lastIndex + 1);
                 
-                std::variant<int, long long, char, std::string, double, float> b = recursiveAccess(0, num, args...);
-                endString += std::visit([](auto&& arg){
-                    using B = std::decay_t<decltype(arg)>;
-                    if constexpr (std::is_same_v<B, std::string>) return arg;
-                    else if constexpr (std::is_same_v<B, char>) return std::string(1, arg);
-                    else return std::to_string(arg);
-                }, b);
+                // std::variant<int, long long, char, std::string, double, float> b = recursiveAccess(0, num, args...);
+                endString += argsStrings[num];
             }
             else
             {
